@@ -1,0 +1,25 @@
+## App battery: the headline claims, gated
+
+| battery | before | after | median wall ms |
+|---|---|---|---:|
+| recording search hit@3 | CONTAINS scan 6/13 | BM25 13/13, hybrid 13/13 | scan 366.2, BM25 403.4, hybrid 415.3 |
+| Work search hit@3 | BM25-only 9/12 | hybrid 12/12 | BM25 303.0, hybrid 316.3 |
+| filtered search hit@1 | unfiltered 4/10 | filtered 10/10 | unfiltered 303.7, filtered 327.2 |
+| dossier (7 stmts -> 1) | 2072 ms | 314 ms (6.6x) | values equal on 2/2 anchors |
+| ghost explainer | count only | 59 ghosts named | 292 ms per anchor |
+
+Hard Work cases (BM25 miss, hybrid hit):
+  pay back         BM25=miss  hybrid=HIT
+  halleluja        BM25=miss  hybrid=HIT
+  wonderwal        BM25=miss  hybrid=HIT
+
+Dossier anchors:
+  Blow My Speakers Up                         2095 ms ->  320 ms  equal=True
+  This Is the Remix                           2049 ms ->  309 ms  equal=True
+
+Ghost anchors:
+  Blow My Speakers Up                        sources  39  ghosts 12 (dossier unknowns 12)  named 12  partition exact=True
+  This Is the Remix                          sources  45  ghosts 36 (dossier unknowns 36)  named 36  partition exact=True
+  Get It Get It                              sources  37  ghosts 11 (dossier unknowns 11)  named 11  partition exact=True
+
+APP BATTERY PASSED

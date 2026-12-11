@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230b0d10' stroke='%23ffb454' stroke-width='2'/%3E%3Cpath d='M9 20c4-8 10-8 14 0' stroke='%234fd1c5' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<title>Rootline - the family tree of every song</title>
+<style>
+  :root {
+    --bg: #0b0d10; --panel: #12151a; --panel2: #171b22; --line: #232a34;
+    --text: #e8ecf1; --dim: #8b95a5; --amber: #ffb454; --teal: #4fd1c5; --violet: #b794f6;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: radial-gradient(1200px 600px at 70% -10%, #1a2030 0%, var(--bg) 60%);
+         color: var(--text); font: 14px/1.5 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  header { display: flex; align-items: baseline; gap: 14px; padding: 18px 26px 12px; border-bottom: 1px solid var(--line); }
+  .brand { font-weight: 800; letter-spacing: .22em; font-size: 18px;
+           background: linear-gradient(90deg, var(--amber), var(--teal)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .tagline { color: var(--dim); font-size: 13px; }
+  .hstats { margin-left: auto; color: var(--dim); font-size: 12px; font-family: Consolas, monospace; }
+  main { display: grid; grid-template-columns: 320px 1fr; gap: 0; height: calc(100vh - 60px); }
+  aside { border-right: 1px solid var(--line); padding: 18px; overflow-y: auto; }
+  input[type=search], input[type=text] { width: 100%; background: var(--panel); color: var(--text); border: 1px solid var(--line);
+         border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none; }
+  input:focus { border-color: var(--amber); }
+  .result { padding: 8px 10px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; }
+  .result:hover { background: var(--panel); border-color: var(--line); }
+  .result .t { font-weight: 600; }
+  .result .a { color: var(--dim); font-size: 12px; }
+  h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .14em; color: var(--dim); margin: 22px 0 8px; }
+  .topitem { display: flex; justify-content: space-between; gap: 8px; padding: 6px 4px; cursor: pointer; border-bottom: 1px dashed var(--line); }
+  .topitem:hover { color: var(--amber); }
+  .topitem .n { color: var(--dim); font-family: Consolas, monospace; font-size: 12px; }
+  section.stage { overflow-y: auto; padding: 22px 28px 60px; }
+  .songhead h1 { margin: 0; font-size: 26px; }
+  .songhead .meta { color: var(--dim); margin-top: 4px; }
+  .songhead .id { font-family: Consolas, monospace; font-size: 11px; color: #5b6675; margin-top: 2px; }
+  .headrow { display: flex; gap: 10px; align-items: flex-start; }
+  .headrow .actions { margin-left: auto; display: flex; gap: 6px; }
+  button { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 12px; }
+  button:hover { border-color: var(--amber); color: var(--amber); }
+  button.on { border-color: var(--amber); color: var(--amber); }
+  nav.tabs { display: flex; gap: 4px; margin: 18px 0 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  nav.tabs button { border: none; background: none; border-radius: 0; padding: 8px 12px 10px; color: var(--dim); border-bottom: 2px solid transparent; }
+  nav.tabs button.on { color: var(--text); border-bottom-color: var(--amber); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
+  .bigrow { display: flex; gap: 14px; flex-wrap: wrap; }
+  .big { flex: 1; min-width: 130px; background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .big .v { font-size: 26px; font-weight: 700; color: var(--amber); }
+  .big .k { color: var(--dim); font-size: 12px; }
+  svg { width: 100%; height: auto; display: block; }
+  .node rect { rx: 8; fill: var(--panel2); stroke: var(--line); }
+  .node text { fill: var(--text); font-size: 11px; }
+  .node { cursor: pointer; }
+  .node:hover rect { stroke: var(--amber); }
+  .edge { stroke: #3a4352; fill: none; }
+  .legend { display: flex; gap: 16px; color: var(--dim); font-size: 12px; margin-top: 6px; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+  .list .row { padding: 7px 2px; border-bottom: 1px dashed var(--line); display: flex; gap: 10px; }
+  .list .row:last-child { border-bottom: none; }
+  .list .h { color: var(--dim); font-family: Consolas, monospace; font-size: 12px; margin-left: auto; }
+  .chain { font-family: Consolas, monospace; font-size: 12px; color: var(--dim); word-break: break-word; }
+  .chain b { color: var(--text); font-weight: 600; }
+  .empty { color: var(--dim); padding: 6px 0; }
+  .pill { display: inline-block; background: var(--panel2); border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; font-size: 11px; color: var(--dim); margin-right: 6px; }
+  a { color: var(--teal); }
+  .example { display: block; margin-top: 12px; }
+  .credit { border-top: 1px dashed var(--line); padding: 8px 0; }
+  .credit summary { cursor: pointer; font-weight: 600; }
+  .credit .count { float: right; font-size: 12px; font-weight: 400; color: var(--dim); }
+  .credit-recordings { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 4px 14px; }
+  .badge { display: inline-block; background: var(--panel2); border: 1px solid var(--line); border-radius: 999px;
+           padding: 0 8px; font-size: 11px; font-weight: 400; color: var(--dim); margin-left: 6px; }
+  .result.work .t { color: var(--teal); }
+  .versions { margin-left: 14px; border-left: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">ROOTLINE</div>
+  <div class="tagline">the family tree of every song</div>
+  <div class="hstats" id="hstats"></div>
+</header>
+<main>
+  <aside>
+    <input id="search" type="search" aria-label="Search by recording, artist or song title" placeholder="Search a recording, artist or song..." autocomplete="off">
+    <div id="results"></div>
+    <a class="example" href="/?recording=bccaafb3-83a7-406e-aaf7-a03408122e3c&amp;tab=clearance">Try a clearance report &rarr;</a>
+    <h3>Most sampled</h3>
+    <div id="top"></div>
+    <h3>Most influential</h3>
+    <div id="influential"></div>
+  </aside>
+  <section class="stage">
+    <div class="songhead" id="head"></div>
+    <nav class="tabs" id="tabs"></nav>
+    <div id="panel"></div>
+  </section>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const state = { song: null, tab: "lineage", a: null, b: null, searchTimer: null, panelRequest: 0 };
+
+async function api(path, params = {}) {
+  const qs = new URLSearchParams(params).toString();
+  const res = await fetch(path + (qs ? "?" + qs : ""));
+  const data = await res.json();
+  if (data && data.error) throw new Error(data.error);
+  return data;
+}
+
+function year(r) { return r.year ? String(r.year).slice(0, 4) : "?"; }
+
+async function selectSong(id, tab = null) {
+  const [song] = await api("/api/song", { id });
+  if (!song) return false;
+  state.song = song;
+  if (tab) state.tab = tab;
+  renderHead();
+  renderTabs();
+  await renderPanel();
+  return true;
+}
+
+function renderHead() {
+  const s = state.song;
+  $("#head").innerHTML = `
+    <div class="headrow">
+      <div>
+        <h1>${esc(s.title)}</h1>
+        <div class="meta">${esc(s.artist || "Unknown artist")} &middot; ${year(s)}</div>
+        <div class="id">${esc(s.id)}</div>
+      </div>
+      <div class="actions">
+        <button id="setA" class="${state.a === s.id ? "on" : ""}">Set A</button>
+        <button id="setB" class="${state.b === s.id ? "on" : ""}">Set B</button>
+      </div>
+    </div>`;
+  for (const [selector, key] of [["#setA", "a"], ["#setB", "b"]]) {
+    $(selector).onclick = () => {
+      state[key] = s.id;
+      renderHead();
+      if (state.tab === "bridge") renderPanel();
+    };
+  }
+}
+
+const TABS = [["lineage", "Lineage"], ["legacy", "Legacy"], ["versions", "Versions"], ["bridge", "Bridge"], ["sources", "Sources"], ["clearance", "Clearance"]];
+
+function renderTabs() {
+  $("#tabs").innerHTML = TABS.map(([k, label]) =>
+    `<button data-tab="${k}" class="${state.tab === k ? "on" : ""}">${label}</button>`).join("");
+  document.querySelectorAll("#tabs button").forEach((b) => {
+    b.onclick = () => { state.tab = b.dataset.tab; renderTabs(); renderPanel(); };
+  });
+}
+
+async function renderPanel() {
+  const id = state.song.id;
+  const panel = $("#panel");
+  const request = ++state.panelRequest;
+  const isCurrent = () => request === state.panelRequest;
+  panel.innerHTML = `<div class="empty">querying Relate...</div>`;
+  try {
+    if (state.tab === "lineage") {
+      const [anc, desc, roots] = await Promise.all([
+        api("/api/ancestors", { id }), api("/api/descendants", { id }), api("/api/roots", { id })]);
+      if (!isCurrent()) return;
+      const rootLine = roots.length
+        ? `<div class="card"><span class="pill">longest root path</span> <b>${esc(roots[0].title)}</b> &middot; ${roots[0].hops} hop(s) back
+             <div class="chain" style="margin-top:6px">${chainHtml([...roots[0].chain].reverse())}</div></div>`
+        : "";
+      panel.innerHTML = rootLine + treeCard(anc, desc);
+      wireTree();
+    } else if (state.tab === "legacy") {
+      const rows = await api("/api/downstream", { id });
+      if (!isCurrent()) return;
+      panel.innerHTML = listCard("Recordings that sampled this one", rows, (r) => `${esc(r.title)} <span class="h">${r.hops} hop(s)</span>`);
+      wireRows();
+    } else if (state.tab === "versions") {
+      const rows = await api("/api/covers", { id });
+      if (!isCurrent()) return;
+      panel.innerHTML = listCard("Other recordings of the same song", rows, (r) => `${esc(r.title)} <span class="a">${esc(r.artist || "")}</span> <span class="h">${esc(year(r))}</span>`);
+      wireRows();
+    } else if (state.tab === "bridge") {
+      if (!state.a || !state.b) {
+        panel.innerHTML = `<div class="card empty">Pick a song, press <b>Set A</b>, pick another, then press <b>Set B</b>.</div>`;
+      } else if (state.a === state.b) {
+        panel.innerHTML = `<div class="card empty">A and B are the same song - pick another one.</div>`;
+      } else {
+        const rows = await api("/api/bridge", { a: state.a, b: state.b });
+        if (!isCurrent()) return;
+        panel.innerHTML = rows.length ? `<div class="card"><div class="chain">${chainHtml(rows[0].chain)}</div><div class="legend"><span>${rows[0].hops} hop(s) through the sample graph</span></div></div>`
+          : `<div class="card empty">No sample path within 12 hops in this store.</div>`;
+      }
+    } else if (state.tab === "sources") {
+      const rows = await api("/api/upstream", { id });
+      if (!isCurrent()) return;
+      panel.innerHTML = listCard("Upstream sample sources, shortest first", rows, (r) => `${esc(r.title)} <span class="h">${r.hops} hop(s)</span>`);
+      wireRows();
+    } else if (state.tab === "clearance") {
+      const report = await api("/api/clearance", { id });
+      if (!isCurrent()) return;
+      panel.innerHTML = clearanceCard(report);
+      panel.querySelectorAll("[data-credit-recording]").forEach((button) => {
+        button.onclick = () => selectSong(button.dataset.creditRecording, "lineage");
+      });
+    }
+  } catch (e) {
+    if (isCurrent()) panel.innerHTML = `<div class="card empty">${esc(e.message)}</div>`;
+  }
+}
+
+function recordingButtons(recordings) {
+  return `<div class="credit-recordings">${recordings.map((r) =>
+    `<button type="button" data-credit-recording="${esc(r.id)}">${esc(r.title)}</button>`).join("")}</div>`;
+}
+
+function clearanceCard({ summary, credits, gaps, songs = [] }) {
+  if (!summary) return `<div class="card empty">No such recording in this store.</div>`;
+  const { sources, artists, credited } = summary;
+  const g = gaps || { with_song: 0, songs: 0, unknown: sources - credited };
+  const rows = credits.map((credit) => `
+    <details class="credit">
+      <summary>${esc(credit.artist)} <span class="count">${credit.sources} source${credit.sources === 1 ? "" : "s"}</span></summary>
+      ${recordingButtons(credit.recordings)}
+    </details>`).join("");
+  const songRows = songs.map((song) => `
+    <details class="credit">
+      <summary>${esc(song.song)} <span class="count">${song.versions} recorded version${song.versions === 1 ? "" : "s"} in this store</span></summary>
+      ${recordingButtons(song.recordings)}
+    </details>`).join("");
+  return `<div class="card"><div class="bigrow">
+    <div class="big"><div class="v">${sources}</div><div class="k">upstream source recordings</div></div>
+    <div class="big"><div class="v">${artists}</div><div class="k">credited artists (master side)</div></div>
+    <div class="big"><div class="v">${g.songs}</div><div class="k">underlying songs (composition side)</div></div>
+    <div class="big"><div class="v">${sources - credited} &rarr; ${g.unknown}</div><div class="k">sources with no artist credit &rarr; with neither credit nor song</div></div>
+  </div><p class="empty">A sample touches two things: the recording and the song it performs. Artist credits explain ${credited} of ${sources} sources; one more hop to the song explains ${g.with_song}. Credits and songs are starting points for research, not rights-holder information or permission.</p></div>
+  <div class="card"><h3 style="margin-top:0">Artist credits and their source recordings</h3>
+    ${rows || `<p class="empty">${sources ? "No upstream artist credits in this store." : "No upstream samples in this store."}</p>`}
+    ${credits.length < artists ? `<p class="empty">Showing ${credits.length} of ${artists} credited artists.</p>` : ""}
+  </div>
+  <div class="card"><h3 style="margin-top:0">Underlying songs and the sampled recordings that reach them</h3>
+    ${songRows || `<p class="empty">${sources ? "No upstream songs linked in this store." : "No upstream samples in this store."}</p>`}
+    ${songs.length < g.songs ? `<p class="empty">Showing ${songs.length} of ${g.songs} songs.</p>` : ""}
+  </div>`;
+}
+
+function chainHtml(chain) {
+  return chain.map((t, i) => i === 0 ? `<b>${esc(t)}</b>` : esc(t)).join(" &rarr; ");
+}
+
+function listCard(title, rows, fmt) {
+  const body = rows.length ? rows.map((r, i) => `<div class="row" data-id="${esc(r.id)}">${fmt(r)}</div>`).join("")
+    : `<div class="empty">Nothing recorded here.</div>`;
+  return `<div class="card"><h3 style="margin-top:0">${title}</h3><div class="list">${body}</div></div>`;
+}
+
+function wireRows() {
+  document.querySelectorAll(".list .row[data-id]").forEach((el) => {
+    el.style.cursor = "pointer";
+    el.onclick = () => selectSong(el.dataset.id);
+  });
+}
+
+function mergeChains(chains, rootId, reverse) {
+  // Returns {nodes: Map(id -> {title, depth}), edges: Set("parent|child")} with depth = hops from root.
+  const nodes = new Map([[rootId, { title: state.song.title, depth: 0 }]]);
+  const edges = new Set();
+  for (const row of chains) {
+    const chain = reverse ? [...row.chain].reverse() : row.chain;
+    for (let i = 0; i < chain.length; i++) {
+      const n = chain[i];
+      if (!nodes.has(n.id)) nodes.set(n.id, { title: n.title, depth: i });
+      else nodes.get(n.id).depth = Math.min(nodes.get(n.id).depth, i);
+      if (i + 1 < chain.length) edges.add(`${n.id}|${chain[i + 1].id}`);
+    }
+  }
+  return { nodes, edges };
+}
+
+function treeCard(ancRows, descRows) {
+  const up = mergeChains(ancRows, state.song.id, false);   // [selected .. oldest]
+  const down = mergeChains(descRows, state.song.id, true);  // [selected .. newest]
+  const nodes = new Map(up.nodes);
+  for (const [id, v] of down.nodes) if (!nodes.has(id)) nodes.set(id, v);
+  const edges = new Set([...up.edges, ...down.edges]);
+  const upMax = Math.max(0, ...[...up.nodes.values()].map((n) => n.depth));
+  const downMax = Math.max(0, ...[...down.nodes.values()].map((n) => n.depth));
+  const maxDepth = Math.max(upMax, downMax, 1);
+  const rowH = 36, boxW = 168, boxH = 24, padX = 12, width = Math.max(900, (maxDepth * 2 + 1) * (boxW + 24));
+  const levels = new Map();
+  for (const [id, n] of nodes) {
+    let lvl = -n.depth;                                   // ancestors left
+    if (id !== state.song.id && down.nodes.has(id)) lvl = n.depth; // legacy right
+    if (!levels.has(lvl)) levels.set(lvl, []);
+    levels.get(lvl).push({ id, ...n });
+  }
+  const MAX_LEVEL = 20;
+  const maxCount = Math.max(...[...levels.values()].map((v) => Math.min(v.length, MAX_LEVEL)), 1);
+  const height = Math.max(160, maxCount * rowH + 40);
+  const cx = (lvl) => padX + ((lvl + maxDepth) / (2 * maxDepth)) * (width - boxW - 2 * padX) + boxW / 2;
+  const pos = new Map();
+  let hidden = 0;
+  for (const [lvl, items] of levels) {
+    items.sort((a, b) => a.title.localeCompare(b.title));
+    if (items.length > MAX_LEVEL) hidden += items.length - MAX_LEVEL;
+    items.slice(0, MAX_LEVEL).forEach((n, i) => {
+      const shown = Math.min(items.length, MAX_LEVEL);
+      const y = (height - (shown - 1) * rowH) / 2 + i * rowH;
+      pos.set(n.id, { x: cx(lvl), y, title: n.title, lvl });
+    });
+  }
+  let svg = `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">`;
+  for (const e of edges) {
+    const [a, b] = e.split("|");
+    const p = pos.get(a), q = pos.get(b);
+    if (!p || !q) continue;
+    const mx = (p.x + q.x) / 2;
+    svg += `<path class="edge" d="M ${p.x + boxW / 2} ${p.y + boxH / 2} C ${mx} ${p.y + boxH / 2}, ${mx} ${q.y + boxH / 2}, ${q.x + boxW / 2} ${q.y + boxH / 2}" stroke-width="1.2"/>`;
+  }
+  for (const [id, p] of pos) {
+    const isSel = id === state.song.id;
+    const isUp = up.nodes.has(id) && !isSel;
+    const color = isSel ? "var(--amber)" : (isUp ? "var(--violet)" : "var(--teal)");
+    const label = p.title.length > 24 ? p.title.slice(0, 23) + "\u2026" : p.title;
+    svg += `<g class="node" data-id="${esc(id)}"><title>${esc(p.title)}</title>
+      <rect x="${p.x - boxW / 2}" y="${p.y}" width="${boxW}" height="${boxH}" stroke="${color}" ${isSel ? 'stroke-width="2"' : ""}/>
+      <text x="${p.x}" y="${p.y + 16}" text-anchor="middle">${esc(label)}</text></g>`;
+  }
+  svg += `</svg>`;
+  return `<div class="card">${svg}
+    <div class="legend"><span><span class="dot" style="background:var(--violet)"></span>ancestors (sampled)</span>
+    <span><span class="dot" style="background:var(--amber)"></span>this recording</span>
+    <span><span class="dot" style="background:var(--teal)"></span>legacy (sampled it)</span>
+    ${hidden ? `<span>+${hidden} more in the Legacy / Sources tabs</span>` : ""}</div></div>`;
+}
+
+function wireTree() {
+  document.querySelectorAll("svg .node").forEach((el) => { el.onclick = () => selectSong(el.dataset.id); });
+}
+
+async function openWork(el, id) {
+  const box = el.querySelector(".versions");
+  if (!box.hidden) { box.hidden = true; return; }
+  const rows = await api("/api/versions", { id });
+  box.innerHTML = rows.length ? rows.map((r) =>
+    `<div class="result v" data-id="${esc(r.id)}"><div class="t">${esc(r.title)}</div><div class="a">${esc(r.artist || "?")} &middot; ${year(r)}</div></div>`).join("")
+    : `<div class="empty">No versions in this store.</div>`;
+  box.hidden = false;
+  box.querySelectorAll(".v").forEach((v) => {
+    v.onclick = (ev) => { ev.stopPropagation(); selectSong(v.dataset.id); };
+  });
+}
+
+async function doSearch(q) {
+  if (!q.trim()) { $("#results").innerHTML = ""; return; }
+  const [rows, works] = await Promise.all([api("/api/search", { q }), api("/api/songs", { q })]);
+  const worksHtml = works.length ? `<h3>Songs &middot; versions meet here</h3>` + works.map((w) =>
+    `<div class="result work" data-id="${esc(w.id)}"><div class="t">${esc(w.title)}<span class="badge">${w.versions} versions</span></div>
+     <div class="a">${esc((w.top_artists || []).join(", ") || "no artist credits")}</div><div class="versions" hidden></div></div>`).join("") : "";
+  const recsHtml = rows.length ? `<h3>Recordings</h3>` + rows.map((r) =>
+    `<div class="result" data-id="${esc(r.id)}"><div class="t">${esc(r.title)}</div><div class="a">${esc(r.artist || "?")} &middot; ${year(r)}</div></div>`).join("") : "";
+  $("#results").innerHTML = worksHtml + recsHtml || `<div class="empty">No match.</div>`;
+  document.querySelectorAll("#results .result:not(.work)").forEach((el) => { el.onclick = () => selectSong(el.dataset.id); });
+  document.querySelectorAll("#results .result.work").forEach((el) => { el.onclick = () => openWork(el, el.dataset.id); });
+}
+
+async function boot() {
+  const stats = await api("/api/stats");
+  const nodes = stats.nodes.reduce((s, r) => s + r.c, 0);
+  const rels = stats.relationships.reduce((s, r) => s + r.c, 0);
+  $("#hstats").textContent = `${nodes} nodes / ${rels} relationships / one Relate file`;
+  const top = await api("/api/top");
+  $("#top").innerHTML = top.map((r) =>
+    `<div class="topitem" data-id="${esc(r.id)}"><span>${esc(r.title)}</span><span class="n">${r.fans}</span></div>`).join("");
+  const inf = await api("/api/influential");
+  $("#influential").innerHTML = inf.map((r) =>
+    `<div class="topitem" data-id="${esc(r.id)}"><span>${esc(r.title)}</span><span class="n">${r.reach}</span></div>`).join("");
+  document.querySelectorAll(".topitem").forEach((el) => { el.onclick = () => selectSong(el.dataset.id); });
+  const params = new URLSearchParams(location.search);
+  const recording = params.get("recording");
+  const tab = params.get("tab");
+  if (recording && await selectSong(recording, TABS.some(([key]) => key === tab) ? tab : "lineage")) return;
+  if (top.length) await selectSong(top[0].id);
+}
+
+$("#search").addEventListener("input", (e) => {
+  clearTimeout(state.searchTimer);
+  state.searchTimer = setTimeout(() => doSearch(e.target.value), 180);
+});
+boot().catch((e) => {
+  $("#panel").innerHTML = `<div class="card empty">Could not load Rootline: ${esc(e.message)}</div>`;
+});
+</script>
+</body>
+</html>

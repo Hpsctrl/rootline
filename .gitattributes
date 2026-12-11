@@ -1,0 +1,6 @@
+# The committed Relate store is a binary bundle: never convert its bytes.
+*.rl binary
+
+# The zero-install explorer is generated with LF and compared byte-for-byte
+# with what the exporter produces; pin it so every checkout and OS agrees.
+web/explorer.html text eol=lf

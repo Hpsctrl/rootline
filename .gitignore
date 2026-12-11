@@ -1,0 +1,12 @@
+# build artifacts
+.verify/
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+
+# temporary benchmark stores (the suite rebuilds and deletes these itself)
+benchmarks/.work/
+
+# MusicBrainz response cache (re-fetchable; the committed seed.json is the input)
+data/cache/
